@@ -1,8 +1,8 @@
-Microsoft and the .NET community have created a new version of .NET, .NET Core, which is designed to be cross-platform, modular, and optimized for the cloud. Visual Studio has obviously had support for developing .NET Core apps on Windows throughout the project, but debugging support on non-Windows platforms is new for the RC2 release.
+Microsoft and the .NET community have created a new version of .NET, .NET Core, which is designed to be cross-platform, modular, and optimized for the cloud.
 
-If you want to develop on the target device itself, you can use Visual Studio Code by following [these instructions](http://aka.ms/vscclrdebugger). But it is also possible to stay in Visual Studio and still debug to Linux or OSX. For day-to-day development, especially if you intend to deploy to a Linux Docker container, you should use the [Visual Studio Tools for Docker](https://visualstudiogallery.msdn.microsoft.com/0f5b2caa-ea00-41c8-b8a2-058c7da0b3e4).
+If you want to develop on the target device itself, you can use Visual Studio Code by following [these instructions](http://aka.ms/vscclrdebugger). But it is also possible to stay in Visual Studio and still debug to Linux or OSX. For day-to-day development, especially if you intend to deploy to a Linux Docker container, Visual Studio 2017 included tools for publishing and debugging to a Docker container. You can also remotely attach to a process over SSH [(see MSDN)](https://blogs.msdn.microsoft.com/visualstudioalm/2017/01/26/debugging-net-core-on-unix-over-ssh/).
 
-In the future, more scenarios are likely to get a more 'on-road' experience from Visual Studio. But for now, for folks who want to play around with non-Docker scenarios, need to be able to attach to processes, or just want to get under the hood and see how things work, this wiki page should walk you through how to get things to work in an offroad manner. Pay attention as this will be a bit bumpy.
+In the future, more scenarios are likely to get a more 'on-road' experience from Visual Studio. But for now, for folks who want to play around with non-Docker scenarios launch, or non-SSH attach or just want to get under the hood and see how things work, this wiki page should walk you through how to get things to work in an offroad manner. Pay attention as this will be a bit bumpy.
 
 ### Your feedback
 File bugs and feature requests [here](https://github.com/Microsoft/MIEngine/issues). Many issues are likely to be in common with Visual Studio Code, so please also look in the [VS Code C# extension github](https://github.com/OmniSharp/omnisharp-vscode/labels/Debugger) to see if the issue is already filed.
@@ -10,12 +10,8 @@ File bugs and feature requests [here](https://github.com/Microsoft/MIEngine/issu
 ### Machine setup
 
 #### Visual Studio Computer
-In Visual Studio you need the VS 2015 Update 3 version of the MIDebugEngine. The easiest way currently to acquire these bits is to -
 
-1. If you haven't already done so, install [Visual Studio 2015 Update 3](http://go.microsoft.com/fwlink/?LinkId=691129).
-2. Install the [Visual Studio Tools for Docker](https://visualstudiogallery.msdn.microsoft.com/0f5b2caa-ea00-41c8-b8a2-058c7da0b3e4) which will install the MIDebugEngine.
-
-As an alternative, you can certainly also clone this project and [build your own copy](https://github.com/Microsoft/MIEngine/wiki/Building-the-MIEngine).
+Install [Visual Studio 2017](https://www.visualstudio.com/vs/visual-studio-2017-rc/) and select the Web workload.
 
 #### Linux Computer
 
@@ -41,22 +37,6 @@ Test to make sure you have things setup correctly by running something like:
 For SSH support, you will first want to enable SSH in your Linux server. For example, on Ubuntu you can do that by running:
 
     sudo apt-get install openssh-server
-
-Then, on Windows you need an SSH client designed to be used programmatically. Plink.exe from [PuTTY](http://www.chiark.greenend.org.uk/~sgtatham/putty/download.html) fits the bill, though you can certainly use other tools too. 
-
-Next, you need a scriptable way to authenticate. One option is to provide the password on the command line, but obviously there are some security concerns there. A more secure option is to use SSH keys --
-
-1. Download puttygen.exe from [PuTTY](http://www.chiark.greenend.org.uk/~sgtatham/putty/download.html).
-2. Run the tool and click 'Generate' and follow the instructions. Note: leave 'Key passphrase' empty, otherwise plink.exe will fail to open the key.  
-3. Save the generated private key to a file.
-4. Copy the public key's text from the top part of the PuTTY Key Generator's Window.
-5. Add this to the ~/.ssh/authorized_keys file on your server.
-6. Test your connection from the command line. This will also allow you to accept the server's key on the client, which must be done the first time.
-
-Example:
-
-    c:\mytools\plink.exe -i c:\users\greggm\ssh-key.ppk greggm@mylinuxbox -batch -t echo "hello world"
-    REM 'hello world' should print
 
 ### Sharing sources and compiled binaries
 
@@ -102,6 +82,17 @@ Let's look at how this works:
 * ExePath: the path, on the Linux computer, to the executable I want to run. .NET Core provides a generic host executable ('dotnet') which the installer adds to the path. So as long as your application uses the default 'dotnet' host executable, you can leave this as-is.
 * ExeArguments: If you are using the 'dotnet' host executable, the first argument is the path to the dll you want to run. After that you can include any command line arguments that your executable accepts.
 
+##### Using SSH
+
+As of VS 2017, you no longer need to use pipe launch options for SSH. Instead you can use this builtin SSH support like this:
+
+    <?xml version="1.0" encoding="utf-8" ?>
+    <SSHLaunchOptions xmlns="http://schemas.microsoft.com/vstudio/MDDDebuggerOptions/2014"
+      TargetMachine="169.254.2.3" 
+      TargetArchitecture="x64" MIMode="clrdbg" ExePath="dotnet" WorkingDirectory="~/clicon" ExeArguments="bin/Debug/netcoreapp1.0/MyExmapleApp.dll">
+    </SSHLaunchOptions>
+
+
 ##### Attaching to a process
 You can also use launch option files to attach to the target process. For example, here is how to attach to process id #13594 with a clrdbg installed to ~/clrdbg:
 
@@ -126,4 +117,4 @@ If you are attempting to debug retail code, you will want to turn off Just My Co
 3. Debug.MIDebugLaunch /Executable:dotnet /OptionsFile:\<path-to-the-xml-file-you-saved\>
 
 ### Detaching 
-Use 'Debug->Detach All' to detach from the process. Stop debugging will terminate the process. 
+Use 'Debug->Detach All' to detach from the process. Stop debugging will terminate the process. [SSH Attach](https://blogs.msdn.microsoft.com/visualstudioalm/2017/01/26/debugging-net-core-on-unix-over-ssh/)[SSH Attach](https://blogs.msdn.microsoft.com/visualstudioalm/2017/01/26/debugging-net-core-on-unix-over-ssh/)
