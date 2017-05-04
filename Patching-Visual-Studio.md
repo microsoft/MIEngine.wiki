@@ -1,4 +1,4 @@
-Patching an experimental VS instance with a new version of the MIEngine is super easy - just hit F5. But after you think your changes are ready, you might want to patch the regular (non-experimental) VS instance. This page provides instructions on how to do this.
+Patching an experimental VS instance with a new version of the MIEngine is super easy - just hit F5 in the MIEngine solution. But after you think your changes are ready, you might want to patch the regular (non-experimental) VS instance. This page provides instructions on how to do this.
 
 ## Important notes
 
@@ -6,7 +6,7 @@ Patching an experimental VS instance with a new version of the MIEngine is super
 * This is not an appropriate mechanism to broadly distribute an updated MIEngine. This is meant for development and testing purposes only.
 * To avoid getting your Visual Studio instance in an inconsistent state, please restore back to an official version before installing Visual Studio updates (see last step of instructions).
 * This will break parts of Visual Studio that depend on MIEngine. Currently this is Android Java debugging.
-* If you are only interested in doing a quick one-time test, you can just F5 the MIEngine solution instead. This will launch an 'Experimental' instance of VS.
+* If you are only interested in doing a quick one-time test, you can just F5 the MIEngine solution instead. This will launch an 'Experimental' instance of VS. See the [tutuorial](https://github.com/Microsoft/MIEngine/wiki/Quick-tutorial-on-debugging-the-MIEngine) for more information.
 
 ## Instructions
 
