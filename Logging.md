@@ -12,7 +12,7 @@ Logging can also be enabled in a Visual Studio instance without needing to someh
 * To turn logging back off, run `src\MICore\SetMIDebugLogging.cmd off`
 * Open %TMP%\Microsoft.MIDebug.log
 
-### Visual Studio 2017 RC.2 and after
+### Visual Studio 2017 RC.2 and after, and Linux Extension for VS 2015 1.0.7
 Starting with RC2 MIEngine logging is much simpler. There is a new command in the command window:
 
 	Debug.MIDebugLog  (/On[:<filename>] | /Off) [/OutputWindow]
