@@ -1,8 +1,10 @@
 Microsoft and the .NET community have created a new version of .NET, .NET Core, which is designed to be cross-platform, modular, and optimized for the cloud.
 
-If you want to develop on the target device itself, you can use Visual Studio Code by following [these instructions](http://aka.ms/vscclrdebugger). But it is also possible to stay in Visual Studio and still debug to Linux or OSX. For day-to-day development, especially if you intend to deploy to a Linux Docker container, Visual Studio 2017 included tools for publishing and debugging to a Docker container. You can also remotely attach to a process over SSH ([see MSDN](https://blogs.msdn.microsoft.com/visualstudioalm/2017/01/26/debugging-net-core-on-unix-over-ssh/)).
+If you want to develop on the target device itself, you can use Visual Studio Code by following [these instructions](http://aka.ms/vscclrdebugger). But it is also possible to stay in Visual Studio and still debug to Linux or OSX. For day-to-day development, especially if you intend to deploy to a Linux Docker container, Visual Studio 2017 included tools for [publishing and debugging to a Docker container](https://docs.microsoft.com/en-us/dotnet/core/docker/visual-studio-tools-for-docker). You can also remotely [attach to a process over SSH](https://blogs.msdn.microsoft.com/visualstudioalm/2017/01/26/debugging-net-core-on-unix-over-ssh/).
 
 In the future, more scenarios are likely to get a more 'on-road' experience from Visual Studio. But for now, for folks who want to play around with non-Docker scenarios launch, or non-SSH attach or just want to get under the hood and see how things work, this wiki page should walk you through how to get things to work in an offroad manner. Pay attention as this will be a bit bumpy.
+
+The debugger platform has been expanded between Visual Studio 2017 15.3 and previous versions of Visual Studio. Visual Studio can now communicate using the debug adapter protocol which is used by Visual Studio, Visual Studio Code and Visual Studio for Mac. This protocol is now used for debugging cross-platform .NET Core applications. The following instructions apply to Visual Studio 15.3 (and newer). If you are constrained to an older version of Visual Studio refer to the [[legacy instructions|Offroad-Debugging-of-.NET-Core-on-Linux---OSX-from-Visual-Studio-Legacy-Instructions]].
 
 ### Your feedback
 File bugs and feature requests [here](https://github.com/Microsoft/MIEngine/issues). Many issues are likely to be in common with Visual Studio Code, so please also look in the [VS Code C# extension github](https://github.com/OmniSharp/omnisharp-vscode/labels/Debugger) to see if the issue is already filed.
@@ -16,22 +18,12 @@ Install [Visual Studio 2017](https://www.visualstudio.com/vs/visual-studio-2017-
 #### Linux Computer
 
 1. Install the [.NET Core Command line tools (CLI)](https://www.microsoft.com/net/core).
-2. Install CLRDBG by running the following command. Replace '~/clrdbg' with wherever you want clrdbg installed to.
+2. Install VSDBG by running the following command. Replace '~/vsdbg' with wherever you want vsdbg installed to.
 
-`curl -sSL https://aka.ms/getclrdbgsh | bash /dev/stdin -v vs2015u2 -l ~/clrdbg`
+`curl -sSL https://aka.ms/getvsdbgsh | bash /dev/stdin -v vs2017u1 -l ~/vsdbg`
 
 ### Setting up a transport
 Visual Studio relies on another executable to take care of remoting stdin/out between the Windows computer and the target computer. The nice side of this is that you can debug as long as you have some way to exchange messages between your two computers; The downside is that this will take a bit of work to setup. Then again, you _are_ reading the offroad instructions :). Here are some hints for getting things setup with Docker or SSH, but you can bring anything you want.
-
-#### Docker
-If your target is running in Docker, you want to install the [Docker Toolbox](https://www.docker.com/products/docker-toolbox), and configure the Docker client tools to connect to whatever host machine is running your container.
-
-Test to make sure you have things setup correctly by running something like:
-
-    REM List the containers so you know which one to target
-    "C:\Program Files\Docker Toolbox\docker.exe" ps
-    "C:\Program Files\Docker Toolbox\docker.exe" exec -i <container-id> /bin/bash -c "echo hello world"
-    REM 'hello world' should print
 
 #### SSH
 For SSH support, you will first want to enable SSH in your Linux server. For example, on Ubuntu you can do that by running:
@@ -47,7 +39,7 @@ If you are developing and compiling your app in Visual Studio, you need some way
 * The app itself and any runtime dependencies it might have
 * The '\<proj-name\>.deps.json' file which is used by the 'dotnet' host executable to determine runtime dependencies
 
-For simple projects, you can find these files in \<SolutionDir\>\artifacts\src\\<ProjectName\>\bin\Debug\netcoreapp1.0. For projects with dependencies, you can use 'dotnet publish' to assemble the files you are likely to need.
+For simple projects, you can find these files in \<SolutionDir\>\artifacts\src\\<ProjectName\>\bin\Debug\\<TargetFramework\>. For projects with dependencies, you can use 'dotnet publish' to assemble the files you are likely to need.
 
 ##### Building on Linux
 If you are compiling your app on Linux, you need some way of sharing sources back to Windows so that Visual Studio can open them. Keep in mind that we don't yet support checks in the debugger to make sure the files match exactly, so make sure you are debugging with the right set of source files.
@@ -67,48 +59,47 @@ To copy files using scp (SSH-based secure copy):
     # NOTE: greggm is an example account name
     c:\mytools\pscp.exe -i c:\users\greggm\my-ssh-key.ppk c:\MyProject\artifacts\src\MyProject\bin\Debug\netcoreapp1.0\* greggm@mylinuxbox:/home/greggm/myproject
 
-### Create launch options file:
-Next, you need to create an XML file that will tell Visual Studio how to debug. You may want to save https://github.com/Microsoft/MIEngine/blob/master/src/MICore/LaunchOptions.xsd to your project so that the XML editor will give you IntelliSense for the file. Here is an example launch option file which uses plink.exe to connect to the target over SSH and launch a project called 'clicon':
+### Create launch configuration file:
+Next, you need to create an launch.json file that will tell Visual Studio how to debug. Here is an example launch.json file which uses plink.exe to connect to the target over SSH and launch a project called 'clicon':
 
-    <?xml version="1.0" encoding="utf-8" ?>
-    <PipeLaunchOptions xmlns="http://schemas.microsoft.com/vstudio/MDDDebuggerOptions/2014"
-      PipePath="c:\mytools\plink.exe" PipeArguments="-i c:\users\greggm\ssh-key.ppk greggm@mylinuxbox -batch -t ~/clrdbg/clrdbg --interpreter=mi"
-      TargetArchitecture="x64" MIMode="clrdbg" ExePath="dotnet" WorkingDirectory="~/clicon" ExeArguments="bin/Debug/netcoreapp1.0/MyExmapleApp.dll">
-    </PipeLaunchOptions>
+    {
+      "version": "0.2.0",
+      "adapter": "c:\\mytools\\plink.exe",
+      "adapterArgs": "-i c:\\users\\greggm\\ssh-key.ppk greggm@mylinuxbox -batch -T ~/vsdbg/vsdbg --interpreter=vscode",
+      "languageMappings": {
+        "C#": {
+          "languageId": "3F5162F8-07C6-11D3-9053-00C04FA302A1",
+          "extensions": [ "*" ]
+        }
+      },
+      "exceptionCategoryMappings": {
+        "CLR": "449EC4CC-30D2-4032-9256-EE18EB41B62B",
+        "MDA": "6ECE07A9-0EDE-45C4-8296-818D8FC401D4"
+      },
+      "configurations": [
+        {
+          "name": ".NET Core Launch",
+          "type": "coreclr",
+          "cwd": "~/clicon",
+          "program": "bin/Debug/netcoreapp1.0/clicon.dll",
+          "request": "launch"
+        }
+      ]
+    }
 
 Let's look at how this works:
-* PipePath: this is the path to the executable that MIEngine will launch that will connect to the target computer, launch clrdbg, and establish that stdin/out connection. If you are using Docker, you want this set to 'C:\Program Files\Docker Toolbox\docker.exe' (or wherever the Docker client tools are installed).
-* PipeArguments: Any arguments that the executable specified in 'PipePath' takes. In my example, I am telling plink.exe the path to my private SSH key, telling it to connect to my SSH Linux box, and telling it to run executable clrdbg from the '~/clrdbg' directory that I installed it to. If I was using Docker, I might set this to 'exec -i <container-id> ~/clrdbg/clrdbg --interpreter=mi'.
-* ExePath: the path, on the Linux computer, to the executable I want to run. .NET Core provides a generic host executable ('dotnet') which the installer adds to the path. So as long as your application uses the default 'dotnet' host executable, you can leave this as-is.
-* ExeArguments: If you are using the 'dotnet' host executable, the first argument is the path to the dll you want to run. After that you can include any command line arguments that your executable accepts.
-
-##### Using SSH
-
-As of VS 2017, you no longer need to use pipe launch options for SSH. Instead you can use this builtin SSH support like this:
-
-    <?xml version="1.0" encoding="utf-8" ?>
-    <SSHLaunchOptions xmlns="http://schemas.microsoft.com/vstudio/MDDDebuggerOptions/2014"
-      TargetMachine="169.254.2.3" 
-      TargetArchitecture="x64" MIMode="clrdbg" ExePath="dotnet" WorkingDirectory="~/clicon" ExeArguments="bin/Debug/netcoreapp1.0/MyExmapleApp.dll">
-    </SSHLaunchOptions>
-
-
-##### Attaching to a process
-You can also use launch option files to attach to the target process. For example, here is how to attach to process id #13594 with a clrdbg installed to ~/clrdbg:
-
-    <PipeLaunchOptions xmlns="http://schemas.microsoft.com/vstudio/MDDDebuggerOptions/2014"
-      PipePath="c:\mytools\plink.exe" PipeArguments="-i c:\users\greggm\my-ssh-key.ppk greggm@mylinuxbox -batch -t ~/clrdbg/clrdbg --interpreter=mi"
-      TargetArchitecture="x64" MIMode="clrdbg" ProcessId="13594">
-     <LaunchCompleteCommand>None</LaunchCompleteCommand>
-    </PipeLaunchOptions>
+* Adapter: this is the path to the executable that VSCodeDebugAdapterHost will launch that will connect to the target computer, launch vsdbg, and establish that stdin/out connection. Any tools that forward the stdin/stdout from vsdbg on a remote machine can be used. 
+* AdapterArgs: Any arguments that the executable specified in 'Adapter' takes. In my example, I am telling plink.exe the path to my private SSH key, telling it to connect to my SSH Linux box, and telling it to run executable vsdbg from the '~/vsdbg' directory that I installed it to. If you not using plink, make sure to set any flags that preserve whitespace since the debug adapter protocol relies on the exact byte length of messages.
+* LanguageMappings/ExceptionCategoryMapping: Since VSCodeDebugAdapterHost can be used with multiple debug adapters, this provides the debugger information on C#. This just needs to be copied as-is in order for the debugger to properly support language services and exceptions.
+* Program: the path, on the Linux computer, to the executable I want to run. Since the debuggee is a .NET Core assembly, vsdbg will automatically run the program with the dotnet host executable.
 
 ### Turn off Just My Code if you are retail debugging
-If you are attempting to debug retail code, you will want to turn off Just My Code through Tools->Options->Debugging in Visual Studio. MIEngine has some issues doing this on the fly still, so I would recommend doing it before start debugging.
+If you are attempting to debug retail code, you will want to turn off Just My Code through Tools->Options->Debugging in Visual Studio.
 
 ### Start debugging
 1. Start Visual Studio
 2. View->Other Windows->Command Window
-3. Debug.MIDebugLaunch /Executable:dotnet /OptionsFile:\<path-to-the-xml-file-you-saved\>
+3. DebugAdapterHost.Launch /LaunchJson:"<path-to-the-launch.json-file-you-saved>"
 
 ### Detaching 
-Use 'Debug->Detach All' to detach from the process. Stop debugging will terminate the process. [SSH Attach](https://blogs.msdn.microsoft.com/visualstudioalm/2017/01/26/debugging-net-core-on-unix-over-ssh/)[SSH Attach](https://blogs.msdn.microsoft.com/visualstudioalm/2017/01/26/debugging-net-core-on-unix-over-ssh/)
+Use 'Debug->Detach All' to detach from the process. Stop debugging will terminate the process.
