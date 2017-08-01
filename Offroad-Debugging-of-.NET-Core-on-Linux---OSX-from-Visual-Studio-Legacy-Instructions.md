@@ -1,4 +1,4 @@
-**The debugger platform has been expanded between Visual Studio 2017 15.3 and older versions of Visual Studio. These legacy instructions are for version of Visual Studio older than 15.3. The current instructions are [here](Offroad-Debugging-of-.NET-Core-on-Linux---OSX-from-Visual-Studio).**
+**The debugger platform has been expanded between Visual Studio 2017 15.3 and older versions of Visual Studio. These legacy instructions are for version of Visual Studio older than 15.3. The current instructions are [[here|Offroad-Debugging-of-.NET-Core-on-Linux---OSX-from-Visual-Studio]].**
 
 Microsoft and the .NET community have created a new version of .NET, .NET Core, which is designed to be cross-platform, modular, and optimized for the cloud.
 
