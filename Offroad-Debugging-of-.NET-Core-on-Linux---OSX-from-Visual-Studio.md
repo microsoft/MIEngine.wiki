@@ -13,7 +13,7 @@ File bugs and feature requests [here](https://github.com/Microsoft/MIEngine/issu
 
 #### Visual Studio Computer
 
-Install [Visual Studio 2017](https://www.visualstudio.com/vs/visual-studio-2017-rc/) and select the Web workload.
+Install [Visual Studio 2017](https://www.visualstudio.com/vs/visual-studio-2017-rc/) and select the .NET Core workload.
 
 #### Linux Computer
 
