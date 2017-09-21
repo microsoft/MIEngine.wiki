@@ -103,3 +103,6 @@ If you are attempting to debug retail code, you will want to turn off Just My Co
 
 ### Detaching 
 Use 'Debug->Detach All' to detach from the process. Stop debugging will terminate the process.
+
+### Troubleshooting
+If you run into problems getting this to work, you can turn on logging by opening the VS Command Window (View-\>Other Windows-\>Command Window), and running: `DebugAdapterHost.Logging /On /OutputWindow`. This will then send logging messages to the output window.
