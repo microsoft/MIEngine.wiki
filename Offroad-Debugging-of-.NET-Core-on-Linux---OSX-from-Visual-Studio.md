@@ -30,6 +30,22 @@ For SSH support, you will first want to enable SSH in your Linux server. For exa
 
     sudo apt-get install openssh-server
 
+Then, on Windows you need an SSH client designed to be used programmatically. Plink.exe from [PuTTY](http://www.chiark.greenend.org.uk/~sgtatham/putty/download.html) fits the bill, though you can certainly use other tools too. 
+
+Next, you need a scriptable way to authenticate. One option is to provide the password on the command line, but obviously there are some security concerns there. A more secure option is to use SSH keys --
+
+1. Download puttygen.exe from [PuTTY](http://www.chiark.greenend.org.uk/~sgtatham/putty/download.html).
+2. Run the tool and click 'Generate' and follow the instructions. Note: leave 'Key passphrase' empty, otherwise plink.exe will fail to open the key.  
+3. Save the generated private key to a file.
+4. Copy the public key's text from the top part of the PuTTY Key Generator's Window.
+5. Add this to the ~/.ssh/authorized_keys file on your server.
+6. Test your connection from the command line. This will also allow you to accept the server's key on the client, which must be done the first time.
+
+Example:
+
+    c:\mytools\plink.exe -i c:\users\greggm\ssh-key.ppk greggm@mylinuxbox -batch -t echo "hello world"
+    REM 'hello world' should print
+
 ### Sharing sources and compiled binaries
 
 ##### Building on Windows
