@@ -43,7 +43,7 @@ Next, you need a scriptable way to authenticate. One option is to provide the pa
 
 Example:
 
-    c:\mytools\plink.exe -i c:\users\greggm\ssh-key.ppk greggm@mylinuxbox -batch -t echo "hello world"
+    c:\mytools\plink.exe -i c:\users\greggm\ssh-key.ppk greggm@mylinuxbox -batch -T echo "hello world"
     REM 'hello world' should print
 
 ### Sharing sources and compiled binaries
