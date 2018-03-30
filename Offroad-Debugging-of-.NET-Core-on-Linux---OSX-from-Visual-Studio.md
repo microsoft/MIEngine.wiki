@@ -20,7 +20,7 @@ Install [Visual Studio 2017](https://www.visualstudio.com/vs/visual-studio-2017-
 1. Install the [.NET Core Command line tools (CLI)](https://www.microsoft.com/net/core).
 2. Install VSDBG by running the following command. Replace '~/vsdbg' with wherever you want vsdbg installed to.
 
-`curl -sSL https://aka.ms/getvsdbgsh | bash /dev/stdin -v vs2017u1 -l ~/vsdbg`
+`curl -sSL https://aka.ms/getvsdbgsh | bash /dev/stdin -v vs2017u5 -l ~/vsdbg`
 
 ### Setting up a transport
 Visual Studio relies on another executable to take care of remoting stdin/out between the Windows computer and the target computer. The nice side of this is that you can debug as long as you have some way to exchange messages between your two computers; The downside is that this will take a bit of work to setup. Then again, you _are_ reading the offroad instructions :). Here are some hints for getting things setup with Docker or SSH, but you can bring anything you want.
