@@ -8,6 +8,24 @@ This wiki page will give a quick overview on how you can get started digging int
 
 3. If you haven't already done so, clone the MIEngine repository.
 
+#### NOTE: If you are using Visual Studio 2017, you will need to find the file ` Microsoft.MIDebugPackage.pkgdef` inside your Visual Studio installation directory. The file resides in `<Visual Studio Install Directory>\Common7\IDE\CommonExtensions\Microsoft\MDD\Debugger`.
+
+1. In ` Microsoft.MIDebugPackage.pkgdef`, locate the following lines:
+
+``` 
+[$RootKey$\BindingPaths\{7A28CEDA-DA3E-4172-B19A-BB9C810046A6}]
+"$PackageFolder$"=""
+```
+
+2. Comment those lines out by adding a `;` in front of the lines like below:
+```
+; [$RootKey$\BindingPaths\{7A28CEDA-DA3E-4172-B19A-BB9C810046A6}]
+; "$PackageFolder$"=""
+```
+
+3. Open a Developer Command Prompt and run `devenv.exe /updateConfiguration`. 
+
+
 ### Steps:
 
 1. Start your main instance of Visual Studio, and open MIDebugEngine.sln.
