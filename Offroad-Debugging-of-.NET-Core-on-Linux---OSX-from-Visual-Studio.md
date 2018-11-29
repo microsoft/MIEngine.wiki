@@ -135,7 +135,7 @@ Use 'Debug->Detach All' to detach from the process. Stop debugging will terminat
 
 ### Attaching
 
-Instead of launching, it is also possible to attach in a similar way. Here is an example that attaches to a process running in a docker container:
+Instead of launching, it is also possible to attach in a similar way. Here is an example launch.json file that attaches to a process running in a docker container:
 
 ```
 {
