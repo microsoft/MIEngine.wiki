@@ -22,6 +22,16 @@ Install [Visual Studio 2017](https://visualstudio.microsoft.com/downloads/) and 
 
 `curl -sSL https://aka.ms/getvsdbgsh | bash /dev/stdin -v vs2017u5 -l ~/vsdbg`
 
+##### Using wget
+If you are on a system that uses wget instead of curl, here is the wget equivalent:
+
+`wget https://aka.ms/getvsdbgsh -O - 2>/dev/null | /bin/sh /dev/stdin -v vs2017u5 -l ~/vsdbg`
+
+##### Using PowerShell
+If you want to download vsdbg on Windows and then copy it to your Linux/Mac computer/container, you can use the .ps1 script with this one-liner. Other supported `RuntimeID` values are `linux-musl-x64`, `linux-arm` and `osx`.
+
+`powershell -NoProfile -ExecutionPolicy unrestricted -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; &([scriptblock]::Create((Invoke-WebRequest -useb 'https://aka.ms/getvsdbgps1')))  -Version vs2017u5 -RuntimeID linux-x64 -InstallPath c:\vsdbg\linux-x64"`
+
 ### Setting up a transport
 Visual Studio relies on another executable to take care of remoting stdin/out between the Windows computer and the target computer. The nice side of this is that you can debug as long as you have some way to exchange messages between your two computers; The downside is that this will take a bit of work to setup. Then again, you _are_ reading the offroad instructions :). Here are some hints for getting things setup with Docker or SSH, but you can bring anything you want.
 
@@ -30,7 +40,7 @@ For SSH support, you will first want to enable SSH in your Linux server. For exa
 
     sudo apt-get install openssh-server
 
-Then, on Windows you need an SSH client designed to be used programmatically. Plink.exe from [PuTTY](http://www.chiark.greenend.org.uk/~sgtatham/putty/download.html) fits the bill, though you can certainly use other tools too. 
+Then, on Windows you need an SSH client designed to be used programmatically. Plink.exe from [PuTTY](http://www.chiark.greenend.org.uk/~sgtatham/putty/download.html) fits the bill, though you can certainly use other tools too. If you are running on a recent version of Windows 10, you can use the built-in ssh.exe.
 
 Next, you need a scriptable way to authenticate. One option is to provide the password on the command line, but obviously there are some security concerns there. A more secure option is to use SSH keys --
 
@@ -117,8 +127,47 @@ If you are attempting to debug retail code, you will want to turn off Just My Co
 2. View->Other Windows->Command Window
 3. DebugAdapterHost.Launch /LaunchJson:"<path-to-the-launch.json-file-you-saved>"
 
+### Troubleshooting
+If you run into problems getting this to work, you can turn on logging by opening the VS Command Window (View-\>Other Windows-\>Command Window), and running: `DebugAdapterHost.Logging /On /OutputWindow`. This will then send logging messages to the output window ('Debug Adapter Host Log' pane).
+
 ### Detaching 
 Use 'Debug->Detach All' to detach from the process. Stop debugging will terminate the process.
 
-### Troubleshooting
-If you run into problems getting this to work, you can turn on logging by opening the VS Command Window (View-\>Other Windows-\>Command Window), and running: `DebugAdapterHost.Logging /On /OutputWindow`. This will then send logging messages to the output window.
+### Attaching
+
+Instead of launching, it is also possible to attach in a similar way. Here is an example that attaches to a process running in a docker container:
+
+```
+{
+  // NOTE: replace 'my_container_name' with the name of the container you want to connect to
+  "version": "0.2.0",
+  "adapter": "docker.exe",
+  "adapterArgs": "exec -i my_container_name /remote_debugger/vsdbg --interpreter=vscode",
+  "languageMappings": {
+    "C#": {
+      "languageId": "3F5162F8-07C6-11D3-9053-00C04FA302A1",
+      "extensions": [ "*" ]
+    }
+  },
+  "exceptionCategoryMappings": {
+    "CLR": "449EC4CC-30D2-4032-9256-EE18EB41B62B",
+    "MDA": "6ECE07A9-0EDE-45C4-8296-818D8FC401D4"
+  },
+  "configurations": [
+    {
+      "name": ".NET Core Docker Attach",
+      "type": "coreclr",
+      "request": "attach",
+      // replace with the process id you want to attach to. You can find this by running 'pidof' in the container
+      // ex: `docker exec -it my_container_name pidof dotnet`
+      "processId": 93
+    }
+  ]
+}
+```
+
+Notes:
+
+1. If you are using Docker, make sure to replace the example container name (my_container_name) with your actual container name.
+2. This requires that vsdbg is installed to the container. In this case it assumes it is installed to the `/remote_debugger` folder (see 'adapterArgs' line above). See the [Linux Computer](#linux-computer) section for more information on obtaining vsdbg.
+3. This example uses docker, but you can also chain together multiple transports. For example, you could SSH into the host computer and then run docker from there into the container.
