@@ -1,6 +1,6 @@
 Microsoft and the .NET community have created a new version of .NET, .NET Core, which is designed to be cross-platform, modular, and optimized for the cloud.
 
-If you want to develop on the target device itself, you can use Visual Studio Code by following [these instructions](http://aka.ms/vscclrdebugger). But it is also possible to stay in Visual Studio and still debug to Linux or OSX. For day-to-day development, especially if you intend to deploy to a Linux Docker container, Visual Studio 2017 included tools for [publishing and debugging to a Docker container](https://docs.microsoft.com/en-us/dotnet/core/docker/visual-studio-tools-for-docker). You can also remotely [attach to a process over SSH](https://blogs.msdn.microsoft.com/visualstudioalm/2017/01/26/debugging-net-core-on-unix-over-ssh/).
+If you want to develop on the target device itself, you can use Visual Studio Code by following [these instructions](http://aka.ms/vscclrdebugger). But it is also possible to stay in Visual Studio and still debug to Linux or OSX. For day-to-day development, especially if you intend to deploy to a Linux Docker container, Visual Studio 2017+ included tools for [publishing and debugging to a Docker container](https://docs.microsoft.com/en-us/dotnet/core/docker/visual-studio-tools-for-docker). You can also remotely [attach to a process over SSH](https://blogs.msdn.microsoft.com/visualstudioalm/2017/01/26/debugging-net-core-on-unix-over-ssh/).
 
 In the future, more scenarios are likely to get a more 'on-road' experience from Visual Studio. But for now, for folks who want to play around with non-Docker scenarios launch, or non-SSH attach or just want to get under the hood and see how things work, this wiki page should walk you through how to get things to work in an offroad manner. Pay attention as this will be a bit bumpy.
 
@@ -13,7 +13,7 @@ File bugs and feature requests [here](https://github.com/Microsoft/MIEngine/issu
 
 #### Visual Studio Computer
 
-Install [Visual Studio 2017](https://visualstudio.microsoft.com/downloads/) and select the .NET Core workload.
+Install [Visual Studio 2017 or newer](https://visualstudio.microsoft.com/downloads/) and select the .NET Core workload.
 
 #### Linux Computer
 
@@ -61,14 +61,14 @@ Example:
 ##### Building on Windows
 If you are developing and compiling your app in Visual Studio, you need some way of getting the following on your Linux target machine:
 
-* The PDB files for any module you want to debug. Currently, by default, projects built on Windows will **not** generate PDBs that are readable on Linux, so you need to change your project to use Portable PDBs ([instructions](https://github.com/OmniSharp/omnisharp-vscode/wiki/Portable-PDBs#how-to-generate-portable-pdbs)).
+* The PDB files for any module you want to debug. Note that only [Portable PDBs](https://github.com/OmniSharp/omnisharp-vscode/wiki/Portable-PDBs) are supported.
 * The app itself and any runtime dependencies it might have
 * The '\<proj-name\>.deps.json' file which is used by the 'dotnet' host executable to determine runtime dependencies
 
 For simple projects, you can find these files in \<SolutionDir\>\artifacts\src\\<ProjectName\>\bin\Debug\\<TargetFramework\>. For projects with dependencies, you can use 'dotnet publish' to assemble the files you are likely to need.
 
 ##### Building on Linux
-If you are compiling your app on Linux, you need some way of sharing sources back to Windows so that Visual Studio can open them. Keep in mind that we don't yet support checks in the debugger to make sure the files match exactly, so make sure you are debugging with the right set of source files.
+If you are compiling your app on Linux, you need some way of sharing sources back to Windows so that Visual Studio can open them.
 
 ##### Transferring file
 Obviously there any many options to transfer files between Windows and Linux. This document will not try and list all of them, but for those just trying to kick the tires, here are a few commands you might find useful:
@@ -92,16 +92,6 @@ Next, you need to create an launch.json file that will tell Visual Studio how to
       "version": "0.2.0",
       "adapter": "c:\\mytools\\plink.exe",
       "adapterArgs": "-i c:\\users\\greggm\\ssh-key.ppk greggm@mylinuxbox -batch -T ~/vsdbg/vsdbg --interpreter=vscode",
-      "languageMappings": {
-        "C#": {
-          "languageId": "3F5162F8-07C6-11D3-9053-00C04FA302A1",
-          "extensions": [ "*" ]
-        }
-      },
-      "exceptionCategoryMappings": {
-        "CLR": "449EC4CC-30D2-4032-9256-EE18EB41B62B",
-        "MDA": "6ECE07A9-0EDE-45C4-8296-818D8FC401D4"
-      },
       "configurations": [
         {
           "name": ".NET Core Launch",
@@ -116,7 +106,6 @@ Next, you need to create an launch.json file that will tell Visual Studio how to
 Let's look at how this works:
 * Adapter: this is the path to the executable that VSCodeDebugAdapterHost will launch that will connect to the target computer, launch vsdbg, and establish that stdin/out connection. Any tools that forward the stdin/stdout from vsdbg on a remote machine can be used. 
 * AdapterArgs: Any arguments that the executable specified in 'Adapter' takes. In my example, I am telling plink.exe the path to my private SSH key, telling it to connect to my SSH Linux box, and telling it to run executable vsdbg from the '~/vsdbg' directory that I installed it to. If you not using plink, make sure to set any flags that preserve whitespace since the debug adapter protocol relies on the exact byte length of messages.
-* LanguageMappings/ExceptionCategoryMapping: Since VSCodeDebugAdapterHost can be used with multiple debug adapters, this provides the debugger information on C#. This just needs to be copied as-is in order for the debugger to properly support language services and exceptions.
 * Program: the path, on the Linux computer, to the executable I want to run. Since the debuggee is a .NET Core assembly, vsdbg will automatically run the program with the dotnet host executable.
 
 ### Turn off Just My Code if you are retail debugging
@@ -125,7 +114,7 @@ If you are attempting to debug retail code, you will want to turn off Just My Co
 ### Start debugging
 1. Start Visual Studio
 2. View->Other Windows->Command Window
-3. DebugAdapterHost.Launch /LaunchJson:"<path-to-the-launch.json-file-you-saved>"
+3. DebugAdapterHost.Launch /LaunchJson:"<path-to-the-launch.json-file-you-saved>"  /EngineGuid:541B8A8A-6081-4506-9F0A-1CE771DEBC04
 
 ### Troubleshooting
 If you run into problems getting this to work, you can turn on logging by opening the VS Command Window (View-\>Other Windows-\>Command Window), and running: `DebugAdapterHost.Logging /On /OutputWindow`. This will then send logging messages to the output window ('Debug Adapter Host Log' pane).
@@ -143,16 +132,6 @@ Instead of launching, it is also possible to attach in a similar way. Here is an
   "version": "0.2.0",
   "adapter": "docker.exe",
   "adapterArgs": "exec -i my_container_name /remote_debugger/vsdbg --interpreter=vscode",
-  "languageMappings": {
-    "C#": {
-      "languageId": "3F5162F8-07C6-11D3-9053-00C04FA302A1",
-      "extensions": [ "*" ]
-    }
-  },
-  "exceptionCategoryMappings": {
-    "CLR": "449EC4CC-30D2-4032-9256-EE18EB41B62B",
-    "MDA": "6ECE07A9-0EDE-45C4-8296-818D8FC401D4"
-  },
   "configurations": [
     {
       "name": ".NET Core Docker Attach",
