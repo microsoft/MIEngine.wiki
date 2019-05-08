@@ -2,7 +2,7 @@ The MIEngine allows sending commands directly to the underlying debugger (gdb/ll
 
 To do so:
 * View -> Other Windows -> Command Window
-* Run: `Debug.MIDebugExe insert-your-gdb-command-here`
+* Run: `Debug.MIDebugExec insert-your-gdb-command-here`
 
 Notes:
 * This is only supported when the target process is stopped
