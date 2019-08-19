@@ -7,30 +7,34 @@ In the future, more scenarios are likely to get a more 'on-road' experience from
 The debugger platform has been expanded between Visual Studio 2017 15.3 and previous versions of Visual Studio. Visual Studio can now communicate using the debug adapter protocol which is used by Visual Studio, Visual Studio Code and Visual Studio for Mac. This protocol is now used for debugging cross-platform .NET Core applications. The following instructions apply to Visual Studio 15.3 (and newer). If you are constrained to an older version of Visual Studio refer to the [[legacy instructions|Offroad-Debugging-of-.NET-Core-on-Linux---OSX-from-Visual-Studio-Legacy-Instructions]].
 
 ### Your feedback
-File bugs and feature requests [here](https://github.com/Microsoft/MIEngine/issues). Many issues are likely to be in common with Visual Studio Code, so please also look in the [VS Code C# extension github](https://github.com/OmniSharp/omnisharp-vscode/labels/Debugger) to see if the issue is already filed.
+File bugs and feature requests [here](https://github.com/Microsoft/MIEngine/issues). Many issues are likely to be in common with Visual Studio Code, so please also look in the [VS Code OmniSharp C# extension GitHub](https://github.com/OmniSharp/omnisharp-vscode/labels/Debugger) to see if the issue is already filed.
 
 ### Machine setup
 
 #### Visual Studio Computer
 
-Install [Visual Studio 2017 or newer](https://visualstudio.microsoft.com/downloads/) and select the .NET Core workload.
+Install [Visual Studio 2017 or newer](https://visualstudio.microsoft.com/downloads/) and select the .NET Core workload. If you already have Visual Studio, you can do this from within the installer.
 
 #### Linux Computer
+
+The Linux system needs to have the .NET CLI tools, `dotnet`, and a `vsdbg` debugger installed.
 
 1. Install the [.NET Core Command line tools (CLI)](https://www.microsoft.com/net/core).
 2. Install VSDBG by running the following command. Replace '~/vsdbg' with wherever you want vsdbg installed to.
 
-`curl -sSL https://aka.ms/getvsdbgsh | bash /dev/stdin -v vs2017u5 -l ~/vsdbg`
+```sh
+# Using cURL
+curl -sSL https://aka.ms/getvsdbgsh | bash /dev/stdin -v vs2017u5 -l ~/vsdbg
+# Alternatively, wget
+wget https://aka.ms/getvsdbgsh -O - 2>/dev/null | /bin/sh /dev/stdin -v vs2017u5 -l ~/vsdbg
+```
 
-##### Using wget
-If you are on a system that uses wget instead of curl, here is the wget equivalent:
-
-`wget https://aka.ms/getvsdbgsh -O - 2>/dev/null | /bin/sh /dev/stdin -v vs2017u5 -l ~/vsdbg`
-
-##### Using PowerShell
+##### Copying `vsdbg` from Windows to Linux using PowerShell
 If you want to download vsdbg on Windows and then copy it to your Linux/Mac computer/container, you can use the .ps1 script with this one-liner. Other supported `RuntimeID` values are `linux-musl-x64`, `linux-arm` and `osx`.
 
-`powershell -NoProfile -ExecutionPolicy unrestricted -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; &([scriptblock]::Create((Invoke-WebRequest -useb 'https://aka.ms/getvsdbgps1')))  -Version vs2017u5 -RuntimeID linux-x64 -InstallPath c:\vsdbg\linux-x64"`
+```ps1
+powershell -NoProfile -ExecutionPolicy unrestricted -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; &([scriptblock]::Create((Invoke-WebRequest -useb 'https://aka.ms/getvsdbgps1')))  -Version vs2017u5 -RuntimeID linux-x64 -InstallPath c:\vsdbg\linux-x64"
+```
 
 ### Setting up a transport
 Visual Studio relies on another executable to take care of remoting stdin/out between the Windows computer and the target computer. The nice side of this is that you can debug as long as you have some way to exchange messages between your two computers; The downside is that this will take a bit of work to setup. Then again, you _are_ reading the offroad instructions :). Here are some hints for getting things setup with Docker or SSH, but you can bring anything you want.
@@ -38,14 +42,16 @@ Visual Studio relies on another executable to take care of remoting stdin/out be
 #### SSH
 For SSH support, you will first want to enable SSH in your Linux server. For example, on Ubuntu you can do that by running:
 
-    sudo apt-get install openssh-server
+```sh
+sudo apt-get install openssh-server
+```
 
-Then, on Windows you need an SSH client designed to be used programmatically. Plink.exe from [PuTTY](http://www.chiark.greenend.org.uk/~sgtatham/putty/download.html) fits the bill, though you can certainly use other tools too. If you are running on a recent version of Windows 10, you can use the built-in ssh.exe (`c:\Windows\sysnative\OpenSSH\ssh.exe`).
+Then, on Windows you need an SSH client designed to be used programmatically. Plink.exe from [PuTTY](http://www.chiark.greenend.org.uk/~sgtatham/putty/download.html) fits the bill, though you can certainly use other tools too. If you are running on a recent version of Windows 10, you can use the built-in ssh.exe (`C:\Windows\sysnative\OpenSSH\ssh.exe`). _Note: Using `C:\Windows\System32\` will not work as expected_
 
 Next, you need a scriptable way to authenticate. One option is to provide the password on the command line, but obviously there are some security concerns there. A more secure option is to use SSH keys --
 
 1. Download puttygen.exe from [PuTTY](http://www.chiark.greenend.org.uk/~sgtatham/putty/download.html).
-2. Run the tool and click 'Generate' and follow the instructions. Note: leave 'Key passphrase' empty, otherwise plink.exe will fail to open the key.  
+2. Run the tool and click 'Generate' and follow the instructions. Note: leave 'Key passphrase' empty, otherwise plink.exe will fail to open the key.
 3. Save the generated private key to a file.
 4. Copy the public key's text from the top part of the PuTTY Key Generator's Window.
 5. Add this to the ~/.ssh/authorized_keys file on your server.
@@ -53,8 +59,10 @@ Next, you need a scriptable way to authenticate. One option is to provide the pa
 
 Example:
 
-    c:\mytools\plink.exe -i c:\users\greggm\ssh-key.ppk greggm@mylinuxbox -batch -T echo "hello world"
-    REM 'hello world' should print
+```ps1
+c:\mytools\plink.exe -i c:\users\greggm\ssh-key.ppk greggm@mylinuxbox -batch -T echo "hello world"
+# REM 'hello world' should print
+```
 
 ### Sharing sources and compiled binaries
 
@@ -75,38 +83,44 @@ Obviously there any many options to transfer files between Windows and Linux. Th
 
 Connect to a Windows share from Ubuntu:
 
-    sudo apt-get install cifs-utils
-    sudo mkdir /mnt/myshare
-    sudo mount -t cifs //my-windows-computer/myshare /mnt/myshare -o domain=my-windows-domain,username=myalias,uid=$USER,gid=$USER
-    # /mnt/myshare should now be mapped
+```sh
+sudo apt-get install cifs-utils
+sudo mkdir /mnt/myshare
+sudo mount -t cifs //my-windows-computer/myshare /mnt/myshare -o domain=my-windows-domain,username=myalias,uid=$USER,gid=$USER
+# /mnt/myshare should now be mapped
+```
 
 To copy files using scp (SSH-based secure copy):
 
-    # NOTE: greggm is an example account name
-    c:\mytools\pscp.exe -i c:\users\greggm\my-ssh-key.ppk c:\MyProject\artifacts\src\MyProject\bin\Debug\netcoreapp1.0\* greggm@mylinuxbox:/home/greggm/myproject
+```ps1
+# NOTE: greggm is an example account name
+c:\mytools\pscp.exe -i c:\users\greggm\my-ssh-key.ppk c:\MyProject\artifacts\src\MyProject\bin\Debug\netcoreapp1.0\* greggm@mylinuxbox:/home/greggm/myproject
+```
 
 ### Create launch configuration file:
 Next, you need to create an launch.json file that will tell Visual Studio how to debug. Here is an example launch.json file which uses plink.exe to connect to the target over SSH and launch a project called 'clicon':
 
+```
+{
+  "version": "0.2.0",
+  "adapter": "c:\\mytools\\plink.exe",
+  "adapterArgs": "-i c:\\users\\greggm\\ssh-key.ppk greggm@mylinuxbox -batch -T ~/vsdbg/vsdbg --interpreter=vscode",
+  "configurations": [
     {
-      "version": "0.2.0",
-      "adapter": "c:\\mytools\\plink.exe",
-      "adapterArgs": "-i c:\\users\\greggm\\ssh-key.ppk greggm@mylinuxbox -batch -T ~/vsdbg/vsdbg --interpreter=vscode",
-      "configurations": [
-        {
-          "name": ".NET Core Launch",
-          "type": "coreclr",
-          "cwd": "~/clicon",
-          "program": "bin/Debug/netcoreapp1.0/clicon.dll",
-          "request": "launch"
-        }
-      ]
+      "name": ".NET Core Launch",
+      "type": "coreclr",
+      "cwd": "~/clicon",
+      "program": "bin/Debug/netcoreapp1.0/clicon.dll",
+      "request": "launch"
     }
+  ]
+}
+```
 
 Let's look at how this works:
-* Adapter: this is the path to the executable that VSCodeDebugAdapterHost will launch that will connect to the target computer, launch vsdbg, and establish that stdin/out connection. Any tools that forward the stdin/stdout from vsdbg on a remote machine can be used. 
-* AdapterArgs: Any arguments that the executable specified in 'Adapter' takes. In my example, I am telling plink.exe the path to my private SSH key, telling it to connect to my SSH Linux box, and telling it to run executable vsdbg from the '~/vsdbg' directory that I installed it to. If you not using plink, make sure to set any flags that preserve whitespace since the debug adapter protocol relies on the exact byte length of messages.
-* Program: the path, on the Linux computer, to the executable I want to run. Since the debuggee is a .NET Core assembly, vsdbg will automatically run the program with the dotnet host executable.
+* Adapter: This is the path to the executable that VSCodeDebugAdapterHost will launch that will connect to the target computer, launch vsdbg, and establish that stdin/out connection. Any tools that forward the stdin/stdout from vsdbg on a remote machine can be used.
+* AdapterArgs: Any arguments that the executable specified in 'Adapter' takes. In my example, I am telling plink.exe the path to my private SSH key, telling it to connect to my SSH Linux box, and telling it to run executable vsdbg from the '~/vsdbg' directory that I installed it to. If you not using plink, make sure to set any flags that preserve whitespace since the debug adapter protocol relies on the exact byte length of messages. The `-T` flags disables PTY allocation, which is important for byte length. Be sure to use `-T` and _not_ `-t`.
+* Program: The path, on the Linux computer, to the executable I want to run. Since the debuggee is a .NET Core assembly, vsdbg will automatically run the program with the dotnet host executable.
 
 ### Turn off Just My Code if you are retail debugging
 If you are attempting to debug retail code, you will want to turn off Just My Code through Tools->Options->Debugging in Visual Studio.
@@ -114,12 +128,12 @@ If you are attempting to debug retail code, you will want to turn off Just My Co
 ### Start debugging
 1. Start Visual Studio
 2. View->Other Windows->Command Window
-3. DebugAdapterHost.Launch /LaunchJson:"<path-to-the-launch.json-file-you-saved>"  /EngineGuid:541B8A8A-6081-4506-9F0A-1CE771DEBC04
+3. DebugAdapterHost.Launch /LaunchJson:"<path-to-the-launch.json-file-you-saved>" /EngineGuid:541B8A8A-6081-4506-9F0A-1CE771DEBC04
 
 ### Troubleshooting
-If you run into problems getting this to work, you can turn on logging by opening the VS Command Window (View-\>Other Windows-\>Command Window), and running: `DebugAdapterHost.Logging /On /OutputWindow`. This will then send logging messages to the output window ('Debug Adapter Host Log' pane).
+If you run into problems getting this to work, you can turn on logging by opening the VS Command Window (View-\>Other Windows-\>Command Window), and running: `DebugAdapterHost.Logging /On /OutputWindow`. This will then send logging messages to the output window ('Debug Adapter Host Log' pane). You can also add `/Verbosity:debug` for more information.
 
-### Detaching 
+### Detaching
 Use 'Debug->Detach All' to detach from the process. Stop debugging will terminate the process.
 
 ### Attaching
@@ -149,4 +163,21 @@ Notes:
 
 1. If you are using Docker, make sure to replace the example container name (my_container_name) with your actual container name.
 2. This requires that vsdbg is installed to the container. In this case it assumes it is installed to the `/remote_debugger` folder (see 'adapterArgs' line above). See the [Linux Computer](#linux-computer) section for more information on obtaining vsdbg.
-3. This example uses docker, but you can also chain together multiple transports. For example, you could SSH into the host computer and then run docker from there into the container.
+3. This example uses docker, but you can also chain together multiple transports. For example, you could SSH into the host computer and then run docker from there into the container, like this:
+
+  ```
+  {
+    "version": "0.2.0",
+    "adapter": "c:\\mytools\\plink.exe",
+    "adapterArgs": "-i \"c:\\users\\greggm\\ssh-key.ppk\" greggm@mylinuxbox -batch -T docker exec -i my_container_name /remote_debugger/vsdbg --interpreter=vscode",
+    "configurations": [
+        {
+            "name": ".NET Core Remote SSH Docker Attach",
+            "type": "coreclr",
+            "request": "attach",
+            // NOTE: This assumes the Docker process is PID 1. Use `top` or `pidof` to check
+            "processId": 1
+        }
+    ]
+  }
+  ```
