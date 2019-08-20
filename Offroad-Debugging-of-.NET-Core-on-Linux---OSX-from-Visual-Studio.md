@@ -32,9 +32,7 @@ wget https://aka.ms/getvsdbgsh -O - 2>/dev/null | /bin/sh /dev/stdin -v vs2017u5
 ##### Copying `vsdbg` from Windows to Linux using PowerShell
 If you want to download vsdbg on Windows and then copy it to your Linux/Mac computer/container, you can use the .ps1 script with this one-liner. Other supported `RuntimeID` values are `linux-musl-x64`, `linux-arm` and `osx`.
 
-```ps1
-powershell -NoProfile -ExecutionPolicy unrestricted -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; &([scriptblock]::Create((Invoke-WebRequest -useb 'https://aka.ms/getvsdbgps1')))  -Version vs2017u5 -RuntimeID linux-x64 -InstallPath c:\vsdbg\linux-x64"
-```
+`powershell -NoProfile -ExecutionPolicy unrestricted -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; &([scriptblock]::Create((Invoke-WebRequest -useb 'https://aka.ms/getvsdbgps1')))  -Version vs2017u5 -RuntimeID linux-x64 -InstallPath c:\vsdbg\linux-x64"`
 
 ### Setting up a transport
 Visual Studio relies on another executable to take care of remoting stdin/out between the Windows computer and the target computer. The nice side of this is that you can debug as long as you have some way to exchange messages between your two computers; The downside is that this will take a bit of work to setup. Then again, you _are_ reading the offroad instructions :). Here are some hints for getting things setup with Docker or SSH, but you can bring anything you want.
@@ -46,7 +44,7 @@ For SSH support, you will first want to enable SSH in your Linux server. For exa
 sudo apt-get install openssh-server
 ```
 
-Then, on Windows you need an SSH client designed to be used programmatically. Plink.exe from [PuTTY](http://www.chiark.greenend.org.uk/~sgtatham/putty/download.html) fits the bill, though you can certainly use other tools too. If you are running on a recent version of Windows 10, you can use the built-in ssh.exe (`C:\Windows\sysnative\OpenSSH\ssh.exe`). _Note: Using `C:\Windows\System32\` will not work as expected_
+Then, on Windows you need an SSH client designed to be used programmatically. Plink.exe from [PuTTY](http://www.chiark.greenend.org.uk/~sgtatham/putty/download.html) fits the bill, though you can certainly use other tools too. If you are running on a recent version of Windows 10, you can use the built-in ssh.exe (`C:\Windows\sysnative\OpenSSH\ssh.exe`). _Note: Using `C:\Windows\System32\` will not work as expected._
 
 Next, you need a scriptable way to authenticate. One option is to provide the password on the command line, but obviously there are some security concerns there. A more secure option is to use SSH keys --
 
@@ -61,7 +59,7 @@ Example:
 
 ```ps1
 c:\mytools\plink.exe -i c:\users\greggm\ssh-key.ppk greggm@mylinuxbox -batch -T echo "hello world"
-# REM 'hello world' should print
+# 'hello world' should print
 ```
 
 ### Sharing sources and compiled binaries
