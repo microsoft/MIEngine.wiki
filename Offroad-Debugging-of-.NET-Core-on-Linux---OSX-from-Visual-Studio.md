@@ -1,8 +1,8 @@
 Microsoft and the .NET community have created a new version of .NET, .NET Core, which is designed to be cross-platform, modular, and optimized for the cloud.
 
-If you want to debug on the target device itself, you can use Visual Studio Code by following [these instructions](http://aka.ms/vscclrdebugger). But it is also possible to stay in Visual Studio and still debug to Linux or OSX. For day-to-day development, especially if you intend to deploy to a Linux Docker container, Visual Studio 2017+ included tools for [publishing and debugging to a Docker container](https://docs.microsoft.com/en-us/dotnet/core/docker/visual-studio-tools-for-docker). You can also remotely [attach to a process over SSH](https://blogs.msdn.microsoft.com/visualstudioalm/2017/01/26/debugging-net-core-on-unix-over-ssh/).
+If you want to debug on the target device itself, you can use Visual Studio Code by following [these instructions](http://aka.ms/vscclrdebugger). But it is also possible to stay in Visual Studio and still debug to Linux or OSX. For day-to-day development, especially if you intend to deploy to a Linux Docker container, Visual Studio 2017+ included tools for [publishing and debugging to a Docker container](https://docs.microsoft.com/en-us/dotnet/core/docker/visual-studio-tools-for-docker). You can also remotely [attach to a process over SSH](https://blogs.msdn.microsoft.com/visualstudioalm/2017/01/26/debugging-net-core-on-unix-over-ssh/). As of Visual Studio 2019 version 16.3, Docker attach support is also included with Visual Studio.
 
-In the future, more scenarios are likely to get a more 'on-road' experience from Visual Studio. But for now, for folks who want to play around with non-Docker scenarios launch, or non-SSH attach or just want to get under the hood and see how things work, this wiki page should walk you through how to get things to work in an offroad manner. Pay attention as this will be a bit bumpy.
+In the future, more scenarios are likely to get a more 'on-road' experience from Visual Studio. But for now, for folks who want to play around with non-Docker scenarios launch, or non-SSH/Docker attach or just want to get under the hood and see how things work, this wiki page should walk you through how to get things to work in an offroad manner. Pay attention as this will be a bit bumpy.
 
 The debugger platform has been expanded between Visual Studio 2017 15.3 and previous versions of Visual Studio. Visual Studio can now communicate using the debug adapter protocol which is used by Visual Studio, Visual Studio Code and Visual Studio for Mac. This protocol is now used for debugging cross-platform .NET Core applications. The following instructions apply to Visual Studio 15.3 (and newer). If you are constrained to an older version of Visual Studio refer to the [[legacy instructions|Offroad-Debugging-of-.NET-Core-on-Linux---OSX-from-Visual-Studio-Legacy-Instructions]].
 
@@ -136,7 +136,7 @@ Use 'Debug->Detach All' to detach from the process. Stop debugging will terminat
 
 ### Attaching
 
-Instead of launching, it is also possible to attach in a similar way. Here is an example launch.json file that attaches to a process running in a docker container:
+Instead of launching, it is also possible to attach in a similar way. Here is an example launch.json file that attaches to a process running in a Docker container:
 
 ```
 {
@@ -159,9 +159,8 @@ Instead of launching, it is also possible to attach in a similar way. Here is an
 
 Notes:
 
-1. If you are using Docker, make sure to replace the example container name (my_container_name) with your actual container name.
+1. Docker support is now built in to the Attach To Process dialog, so use this as a starting point if you need to use a custom transport (example: kubernetes). But please don't actually use this for Docker any longer.
 2. This requires that vsdbg is installed to the container. In this case it assumes it is installed to the `/remote_debugger` folder (see 'adapterArgs' line above). See the [Linux Computer](#linux-computer) section for more information on obtaining vsdbg.
-3. This example uses docker, but you can also chain together multiple transports. For example, you could SSH into the host computer and then run docker from there into the container, like this:
 
   ```
   {
