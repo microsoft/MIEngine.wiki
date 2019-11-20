@@ -129,7 +129,11 @@ If you are attempting to debug retail code, you will want to turn off Just My Co
 3. DebugAdapterHost.Launch /LaunchJson:"<path-to-the-launch.json-file-you-saved>" /EngineGuid:541B8A8A-6081-4506-9F0A-1CE771DEBC04
 
 ### Troubleshooting
-If you run into problems getting this to work, you can turn on logging by opening the VS Command Window (View-\>Other Windows-\>Command Window), and running: `DebugAdapterHost.Logging /On /OutputWindow`. This will then send logging messages to the output window ('Debug Adapter Host Log' pane). You can also add `/Verbosity:debug` for more information.
+* If you run into problems getting this to work, you can turn on logging by opening the VS Command Window (View-\>Other Windows-\>Command Window), and running: `DebugAdapterHost.Logging /On /OutputWindow`. This will then send logging messages to the output window ('Debug Adapter Host Log' pane). You can also add `/Verbosity:debug` for more information.
+* The error message 'The debug adapter exited unexpectedly' means that the transport executable (plink.exe in the above example) exited unexpectedly. A few notes in troubleshooting this --
+    * As noted in the first troubleshooting step, the logs are the first place to look. The transport may have written errors before it exited (`Debug adapter error output:` lines).
+    * If the target process is running in a Docker container, this could indicate that the container shutdown. For example because the additional memory used by the debugger caused the container to hit its memory limit.
+    * This could also indicate that vsdbg running in the container is crashing or being aborted. You can confirm or deny this by modifying the transport command line to run a script that would run vsdbg and then output vsdbg's exit code.
 
 ### Detaching
 Use 'Debug->Detach All' to detach from the process. Stop debugging will terminate the process.
