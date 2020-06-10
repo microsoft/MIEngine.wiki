@@ -8,7 +8,8 @@ This wiki page will give a quick overview on how you can get started digging int
 
 3. If you haven't already done so, clone the MIEngine repository.
 
-#### NOTE: If you are using Visual Studio 2017, you will need to find the file ` Microsoft.MIDebugPackage.pkgdef` inside your Visual Studio installation directory. The file resides in `<Visual Studio Install Directory>\Common7\IDE\CommonExtensions\Microsoft\MDD\Debugger`.
+#### NOTE: Additional change when using Visual Studio 2017 or newer
+You will need to comment out a line in the file `Microsoft.MIDebugPackage.pkgdef` inside your Visual Studio installation directory. The file resides in `<Visual Studio Install Directory>\Common7\IDE\CommonExtensions\Microsoft\MDD\Debugger`.
 
 1. In ` Microsoft.MIDebugPackage.pkgdef`, locate the following lines:
 
