@@ -31,13 +31,15 @@ You will need to comment out a line in the file `Microsoft.MIDebugPackage.pkgdef
 
 1. Start your main instance of Visual Studio, and open MIDebugEngine.sln.
 
-2. In solution explorer, find the MIDebugEngine project, and open [Engine.Impl\DebuggedProcess.cs](https://github.com/Microsoft/MIEngine/blob/master/src/MIDebugEngine/Engine.Impl/DebuggedProcess.cs).
+2. Ensure that MIDebugPackage project is set as the startup project.
 
-3. Find the Initialize method of the class, and set a breakpoint.
+3. In solution explorer, find the MIDebugEngine project, and open [Engine.Impl\DebuggedProcess.cs](https://github.com/Microsoft/MIEngine/blob/master/src/MIDebugEngine/Engine.Impl/DebuggedProcess.cs).
 
-4. Hit F5 to start debugging. This will launch an experimental instance of Visual Studio.
+4. Find the Initialize method of the class, and set a breakpoint.
 
-5. In The experimental instance:
+5. Hit F5 to start debugging. This will launch an experimental instance of Visual Studio.
+
+6. In The experimental instance:
 
    1. File -> New Project, Visual C++ -> Cross Platform -> Native-Activity Application (Android).
 
@@ -47,8 +49,8 @@ You will need to comment out a line in the file `Microsoft.MIDebugPackage.pkgdef
 
    4. F5 or Debug -> Start Debugging to start debugging. The Android emulator should startup. This will be slow the first time, but should be subsequently fast.
 
-6. Your breakpoint in DebuggedProcess.Initialize will hit. You can step through and see the commands that are being sent to GDB if you like. If you open the output window in your main Visual Studio instance, you can also see all the commands that we sent and the response/events that came back.
+7. Your breakpoint in DebuggedProcess.Initialize will hit. You can step through and see the commands that are being sent to GDB if you like. If you open the output window in your main Visual Studio instance, you can also see all the commands that we sent and the response/events that came back.
 
-7. Hit F5 from this breakpoint and see your experimental instance stop at a breakpoint as well.
+8. Hit F5 from this breakpoint and see your experimental instance stop at a breakpoint as well.
 
 ![Experimental instance of Visual Studio stopped at a breakpoint](images/android-breakpoint.png)
