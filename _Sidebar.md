@@ -14,3 +14,4 @@
 
 ### VS Code
 * [Building MIEngine for VS Code](Building-MIEngine-for-VSCode)
+* [Debugging OpenDebugAD7 for VS Code](Debug-OpenDebugAD7-for-VS-Code)
