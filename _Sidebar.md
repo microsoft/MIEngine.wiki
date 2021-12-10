@@ -1,10 +1,16 @@
 * [Home](Home)
 * [Contributing Code](Contributing-Code)
+
+### Documentation
+* [Architecture of the MIEngine](Architecture-of-the-MIEngine)
+* [Architecture of OpenDebugAD7](Architecture-of-OpenDebugAD7)
+
+### Visual Studio
+* [Building MIEngine for Visual Studio](Building-the-MIEngine)
+* [Quick tutorial on debugging the MIEngine](Quick-tutorial-on-debugging-the-MIEngine)
+* [Executing custom gdb/lldb commands](Executing-custom-gdb-lldb-commands)
+* [Logging](Logging)
 * [Redistribution](Redistribution)
 
-### MIEngine
-* [Architecture of the MIEngine](Architecture-of-the-MIEngine)
-* [Quick tutorial on debugging the MIEngine](Quick-tutorial-on-debugging-the-MIEngine)
-
-### OpenDebugAD7
-* [Architecture of OpenDebugAD7](Architecture-of-OpenDebugAD7)
+### VS Code
+* [Building MIEngine for VS Code](Building-MIEngine-for-VSCode)
