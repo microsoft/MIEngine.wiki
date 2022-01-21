@@ -1,8 +1,12 @@
 The best way to debug OpenDebugAD7 for VS Code is to run the published build of it and run `OpenDebugAD7[.exe] --server --pauseForDebugger`
 
-Then in the VS Code `launch.json` configuration add `"debugServer": 4711`
+Note:
+* `--server=<PORT>` will have OpenDebugAD7 listen on port that you defined, if not it will default to 4711.
+* `--pauseForDebugger` will hold the OpenDebugAD7 process until you have attached a managed debugger to it.
 
-Below are instructions on how to attach to the process depending on what Operating System you are using.
+To connect the VS Code instance to your development build of OpenDebugAD7, you will need to modify your VS Code `launch.json` configuration and add`"debugServer": 4711` or the port you defined.
+
+Below are instructions on how to attach to OpenDebugAD7 depending on what Operating System you are using.
 
 ### Windows
 On Windows, you can use Visual Studio to debug `OpenDebugAD7.exe` or use the similar steps below for Linux or macOS for debugging in VS Code.
