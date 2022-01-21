@@ -4,7 +4,7 @@ Note:
 * `--server=<PORT>` will have OpenDebugAD7 listen on port that you defined, if not it will default to 4711.
 * `--pauseForDebugger` will hold the OpenDebugAD7 process until you have attached a managed debugger to it.
 
-To connect the VS Code instance to your development build of OpenDebugAD7, you will need to modify your VS Code `launch.json` configuration and add`"debugServer": 4711` or the port you defined.
+To connect the VS Code instance to your development build of OpenDebugAD7, you will need to modify your VS Code `launch.json` configuration and add `"debugServer": 4711` or the port you defined.
 
 Below are instructions on how to attach to OpenDebugAD7 depending on what Operating System you are using.
 
