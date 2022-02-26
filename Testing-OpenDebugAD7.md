@@ -20,6 +20,7 @@ CppTests will run the tests using the configuration (`config.xml`) which is plac
 
 Make sure you have built the solution. See [Building MIEngine for VSCode](Building-MIEngine-for-VSCode.md).
 
+Note: You will want to publish at `<MIEngine_Root>/bin/DebugAdapterProtocolTests/Debug/extension/debugAdapter` for the tests to discover `OpenDebugAD7`
 
 ### Windows
 Windows is a bit complicated since you will either need to obtain Cygwin, MinGW or MSYS. 
@@ -44,7 +45,7 @@ Windows is a bit complicated since you will either need to obtain Cygwin, MinGW 
 ### Linux
 1. Make sure you have g++ and gdb installed.
 
-1. You will want to use [config_gdb.xml](https://github.com/microsoft/MIEngine/blob/main/test/CppTests/TestConfigurations/config_lldb.xml) as a template for your `config_gdb.xml.
+1. You will want to use [config_gdb.xml](https://github.com/microsoft/MIEngine/blob/main/test/CppTests/TestConfigurations/config_gdb.xml) as a template for your `config_gdb.xml.
 
 1. You will want to create `config.xml` at `<MIEngine_Root>/bin/DebugAdapterProtocolTests/Debug/CppTests`.
 
