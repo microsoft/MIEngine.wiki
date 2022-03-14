@@ -1,10 +1,11 @@
 The MIEngine has logging in it to make it easy to see what commands we are sending to GDB/LLDB, what output GDB/LLDB is returning, and how long each command took.
 
-### Using debug builds
+### Using debug builds of MIEngine
 If you have the MIEngine solution open and you are hitting F5 using the debug configuration, the logging is automatically on. Just open the output window (Debug->Windows->Output) and you can see the interactions that MIEngine is having with the target debugger.
 
-### Visual Studio 2017, and Linux Extension for VS 2015 1.0.7+
-Open the Visual Studio Command Window (View-\>Other Windows-\>Command Window), and use this command to control logging:
+### Enabling logging from Visual Studio
+
+In Visual Studio 2017 and newer, it is easy to enable logging by opening the Visual Studio Command Window (View-\>Other Windows-\>Command Window), and use this command to control logging:
 
 	Debug.MIDebugLog  (/On[:<filename>] | /Off) [/OutputWindow]
 
@@ -16,8 +17,8 @@ Options:
 The command may be issued at any point. Logging can be turned on and off as often as desired. If you have enabled logging via SetMIDebugLogging.cmd this command will override those settings. Unlike SetMIDebugLogging.cmd, the MIDebugLog state is not remembered between VS invocations.
 
 
-### Using shipping bits
-Logging can also be enabled in a Visual Studio instance without needing to somehow patch the version of the MIEngine used by Visual Studio. To do so:
+### Enabling logging with SetMIDebugLogging.cmd
+The Visual Studio 2015 version of MIEngine didn't ship with logging controls built into the command window. But logging can still be enabled from the command prompt by:
 * Clone the sources: `git clone https://github.com/Microsoft/MIEngine.git`
 * Enable logging: `src\MICore\SetMIDebugLogging.cmd on`
 * Restart Visual Studio
