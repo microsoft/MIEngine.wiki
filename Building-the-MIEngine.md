@@ -2,7 +2,7 @@ Here are the requirements to build the MIEngine with Visual Studio:
 
 1. You need to [install Visual Studio 2022-2015](https://visualstudio.microsoft.com/downloads/). Unless you have a need to choose an older version, prefer the latest version. If you want to patch Visual Studio with the bits you built, and you are building out of main (or any other branch containing [commit 24c26579f1b33fe52e274655111c41e39f269786](https://github.com/microsoft/MIEngine/commit/24c26579f1b33fe52e274655111c41e39f269786)), you need to install Visual Studio 2022.
 
-2. Verify that you have the right set of Visual Studio features/workloads installed. The MIEngine needs support for  Visual Studio extensibility, C# [portable class libraries](https://github.com/Microsoft/MIEngine/wiki/Portable-Class-Libraries-(PCL)-used-in-the-MIEngine), and you may also want to install the Android C++ support to be able to verify Android scenarios.
+2. Verify that you have the right set of Visual Studio features/workloads installed.
 
     * **Visual Studio 2022-2017**:
         * Go to the Windows start menu and run the 'Visual Studio Installer'
@@ -10,7 +10,10 @@ Here are the requirements to build the MIEngine with Visual Studio:
         * Make sure these are checked:
             * .NET desktop development
             * Visual Studio extension development
-            * [Recommended] Mobile development with C++
+            * At least one of:
+                * Linux and embedded development with C++ (useful for testing Linux scenarios)
+                * Mobile development with C++ (useful for testing Android scenarios)
+                * Desktop development with C++
     * **Visual Studio 2015**:
         * Open Windows Control Panel.
         * Open the Programs and Features applet.
