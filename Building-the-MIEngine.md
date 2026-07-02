@@ -10,8 +10,7 @@ Here are the requirements to build the MIEngine with Visual Studio:
         * .NET desktop development
         * Visual Studio extension development
         * At least one of:
-            * Linux and embedded development with C++ (useful for testing Linux scenarios)
-            * Mobile development with C++ (useful for testing Android scenarios)
+            * Linux, Mac, and embedded development with C++ (useful for testing Linux scenarios)
             * Desktop development with C++
 
 3. After opening the solution, make sure to switch to the 'Debug' configuration
