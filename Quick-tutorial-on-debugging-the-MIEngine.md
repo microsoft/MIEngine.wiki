@@ -1,4 +1,4 @@
-This wiki page will give a quick overview on how you can get started digging into the source code of the MIEngine. In this tutorial, we are going to debug a project in WSL. If you are interested in modifying the MIEngine to target some other platform, this tutorial is still probably useful to you so that you can see how to quickly test your code for the WSL scenario.
+This wiki page will give a quick overview on how you can get started digging into the source code of the MIEngine in Visual Studio scenarios (NOT Visual Studio Code). In this tutorial, we are going to debug a project in WSL. If you are interested in modifying the MIEngine to target some other platform, this tutorial is still probably useful to you so that you can see how to quickly test your code for the WSL scenario.
 
 ### Setup steps:
 
@@ -8,13 +8,10 @@ This wiki page will give a quick overview on how you can get started digging int
 
 3. Setup WSL
     * Enable the WSL feature in Windows. See [https://aka.ms/wslinstall](https://aka.ms/wslinstall) for instructions.
-    * Open the Microsoft Store, and download a Linux distribution, such as 'Ubuntu 22.04 LTS'.
-    * Setup your WSL instance by ensuring that a compiler, linker and GDB are installed. For example, on Ubuntu you do this with `sudo apt-get update` and `sudo apt-get install build-essential gdb`.
-    * Ensure that an SSH server is installed and running. Example setup for Ubuntu:
-       * Install it with `sudo apt-get install openssh-server`.
-       * Configure the port number by editing /etc/ssh/sshd_config. You likely want a high number such as '2022' to avoid conflicts. Example: `sudo nano /etc/ssh/sshd_config`, find the port setting and configure it.
-       * Configure authentication by either setting up a pair of SSH keys, or by commenting out `PasswordAuthentication no` in sshd_config
-       * Start ssh with `sudo service ssh start`
+    * Open the Microsoft Store, and download a Linux distribution, such as 'Ubuntu'.
+    * Setup your WSL instance by ensuring that a compiler, linker and GDB are installed. See [learn.microsoft.com](https://learn.microsoft.com/en-us/cpp/build/walkthrough-build-debug-wsl2?view=msvc-170#install-the-build-tools) for instructions.
+
+4. If you didn't already do this for building MI Engine, this tutorial requires installing the "Linux, Mac, and embedded development with C++" Workload in Visual Studio
 
 ### Update Microsoft.MIDebugPackage.pkgdef
 
@@ -50,11 +47,10 @@ The version of MIEngine that ships with Visual Studio will keep your new version
 5. Hit F5 to start debugging. This will build the project and launch an experimental instance of Visual Studio.
 6. In The experimental instance:
    * Click the button to create a new project
-   * Set the filter to 'C++' and find a 'Console Application'
-   * Create the project. Your non-experimental Visual Studio instance may stop on an exception while this is happening. If so, ignore it.
-   * Open Tools->Options
-   * Find the 'Cross Platform' options and add an entry to connect to your WSL instance. You want a 'Host name' of 'localhost', set the 'Port' to whatever you configured in your WSL instance.
-   * Open main.cpp from the created project.pkg
+   * Set the filter to language filter to 'C++' and the platform to 'Linux'
+   * Select the 'CMake Project' template, then set a project directory and invoke create
+   * There is a "Target System" toolbar dropdown that will say "Local Machine", change that to your WSL instance
+   * Open main.cpp from the created project
    * Set a breakpoint in the main method.
    * F5 or Debug -> Start Debugging to start debugging.
 
