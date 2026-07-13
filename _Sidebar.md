@@ -5,6 +5,7 @@
 * [Architecture of the MIEngine](Architecture-of-the-MIEngine)
 * [Architecture of OpenDebugAD7](Architecture-of-OpenDebugAD7)
 * [Architecture of DebugAdapterRunner](Architecture-of-DebugAdapterRunner)
+* [Running CppTests](Running-CppTests)
 
 ### Visual Studio
 * [Building MIEngine for Visual Studio](Building-the-MIEngine)
@@ -16,4 +17,3 @@
 ### VS Code
 * [Building MIEngine for VS Code](Building-MIEngine-for-VSCode)
 * [Debugging OpenDebugAD7 for VS Code](Debug-OpenDebugAD7-for-VS-Code)
-* [Writing tests for OpenDebugAD7](Testing-OpenDebugAD7)
