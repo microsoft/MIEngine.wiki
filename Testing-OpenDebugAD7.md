@@ -1,29 +1,29 @@
-# OpenDebugAD7 Testing
+# Running CppTests
 
-Testing OpenDebugAD7 uses the following test projects:
-- [Debugger Testing](https://github.com/microsoft/MIEngine/tree/main/test/DebuggerTesting)
-- [CppTests](https://github.com/microsoft/MIEngine/tree/main/test/CppTests)
+The primary tests in this repository are the [CppTests](https://github.com/microsoft/MIEngine/tree/main/test/CppTests). These are xUnit tests that exercise the MIEngine and OpenDebugAD7 code by debugging a real process through GDB/lldb-mi. This document explains how to set up and run the tests.
 
-## Debugger Testing
+## Where is the code?
 
-This project handles compiling, linking, and deploying test projects for specific platforms.
+Here are the test projects that make the CppTests work:
+- [CppTests](https://github.com/microsoft/MIEngine/tree/main/test/CppTests) — contains [native debuggee projects](https://github.com/microsoft/MIEngine/tree/main/test/CppTests/debuggees), the [test scripts](https://github.com/microsoft/MIEngine/tree/main/test/CppTests/Tests) and [test configurations](https://github.com/microsoft/MIEngine/tree/main/test/CppTests/TestConfigurations).
+- [DebugAdapterRunner](https://github.com/microsoft/MIEngine/tree/main/test/DebugAdapterRunner) ([architecture](Architecture-of-DebugAdapterRunner.md)) — a C# test framework for driving DAP-based debuggers.
+- [Debugger Testing](https://github.com/microsoft/MIEngine/tree/main/test/DebuggerTesting) — handles compiling, linking, and deploying test projects for specific platforms. Defines requests (commands), responses, and events. Built on top of the DebugAdapterRunner test library.
 
-It also defines actual requests (commands), responses, and events. It is built on top of the [DebugAdapterRunner](Architecture-of-DebugAdapterRunner.md) test library. 
+## How to run/debug the tests
 
-## CppTests
+### 1. Ensure a .NET 8 SDK is installed
 
-CppTests contains [native debuggee projects](https://github.com/microsoft/MIEngine/tree/main/test/CppTests/debuggees), the [test scripts](https://github.com/microsoft/MIEngine/tree/main/test/CppTests/Tests) and [test configurations](https://github.com/microsoft/MIEngine/tree/main/test/CppTests/TestConfigurations).
+The tests require a .NET 8 SDK. Verify it is installed by running:
 
-CppTests will run the tests using the configuration (`config.xml`) which is placed right next to `CppTests.dll`. Then it will run the test scripts.
+```bash
+dotnet --list-sdks
+```
 
-## Setup Tests
+If no 8.x SDK is listed, install one from https://dotnet.microsoft.com/download/dotnet/8.0.
 
-Make sure you have built the solution. See [Building MIEngine for VSCode](Building-MIEngine-for-VSCode.md).
+### 2. Install dependencies and add config.xml
 
-Note: You will want to publish at `<MIEngine_Root>/bin/DebugAdapterProtocolTests/Debug/extension/debugAdapters` for the tests to discover `OpenDebugAD7`
-
-### Windows
-On Windows, the test debuggees need a real `g++` and `gdb`. The supported toolchain — and the one CI uses — is **MSYS2 + MinGW64**. Cygwin is **not** supported (the test config expects MSYS2-style paths and binaries).
+#### Windows
 
 1. Install MSYS2 (`winget install --id MSYS2.MSYS2 --silent` or the [installer](https://www.msys2.org/)).
 
@@ -34,25 +34,17 @@ On Windows, the test debuggees need a real `g++` and `gdb`. The supported toolch
     ```
     This provides `g++` and `gdb` under `C:\msys64\mingw64\bin`.
 
-1. Put `C:\msys64\mingw64\bin;C:\msys64\usr\bin` on `PATH` (or run `dotnet test` from the MinGW64 shell).
+1. Copy [test\CppTests\TestConfigurations\config_msys_gdb.xml](https://github.com/microsoft/MIEngine/blob/main/test/CppTests/TestConfigurations/config_msys_gdb.xml) to `test\CppTests\config.xml`, and edit config.xml. ⚠️ The shipped file has CI-hardcoded paths (`D:\a\_temp\msys64\mingw64\bin\…`) — edit them to match your install (e.g. `C:\msys64\mingw64\bin\g++.exe` and `C:\msys64\mingw64\bin\gdb.exe`).
 
-1. Use [config_msys_gdb.xml](https://github.com/microsoft/MIEngine/blob/main/test/CppTests/TestConfigurations/config_msys_gdb.xml) as a template for your `config.xml`. ⚠️ The shipped file has CI-hardcoded paths (`D:\a\_temp\msys64\mingw64\bin\…`) — edit them to match your install (e.g. `C:\msys64\mingw64\bin\g++.exe` and `C:\msys64\mingw64\bin\gdb.exe`).
+#### macOS
 
-1. Place `config.xml` at `<MIEngine_Root>\bin\DebugAdapterProtocolTests\Debug\CppTests\config.xml`.
+1. Make sure you have the Xcode command-line tools installed (`xcode-select --install`).
 
-1. Run `dotnet test <MIEngine_Root>\bin\DebugAdapterProtocolTests\Debug\CppTests\CppTests.dll`.
+1. Copy [test/CppTests/TestConfigurations/config_lldb.xml](https://github.com/microsoft/MIEngine/blob/main/test/CppTests/TestConfigurations/config_lldb.xml) to `test/CppTests/config.xml` and verify the paths are correct.
 
-### macOS
-1. Make sure you have the xcode tools installed.
+#### Linux
 
-1. You will want to use [config_lldb.xml](https://github.com/microsoft/MIEngine/blob/main/test/CppTests/TestConfigurations/config_lldb.xml) as a template for your `config.xml`.
-
-1. You will want to create `config.xml` at `<MIEngine_Root>/bin/DebugAdapterProtocolTests/Debug/CppTests`.
-
-1. Then you should be able to run `dotnet test <MIEngine_Root>/bin/DebugAdapterProtocolTests/Debug/CppTests/CppTests.dll`
-
-### Linux
-1. Make sure you have g++ and gdb installed (`sudo apt-get install -y gdb g++`).
+1. Make sure you have g++ and gdb installed (example: `sudo apt-get install -y gdb g++`).
 
 1. Allow the tests to attach to debuggees and (for tests that exercise core dumps) write cores to the working directory:
     ```bash
@@ -60,12 +52,62 @@ On Windows, the test debuggees need a real `g++` and `gdb`. The supported toolch
     echo core | sudo tee /proc/sys/kernel/core_pattern
     ```
 
-1. You will want to use [config_gdb.xml](https://github.com/microsoft/MIEngine/blob/main/test/CppTests/TestConfigurations/config_gdb.xml) as a template for your `config.xml`.
+1. Copy [test/CppTests/TestConfigurations/config_gdb.xml](https://github.com/microsoft/MIEngine/blob/main/test/CppTests/TestConfigurations/config_gdb.xml) to `test/CppTests/config.xml`.
 
-1. You will want to create `config.xml` at `<MIEngine_Root>/bin/DebugAdapterProtocolTests/Debug/CppTests`.
+### 3. Run the test
 
-1. Then you should be able to run `dotnet test <MIEngine_Root>/bin/DebugAdapterProtocolTests/Debug/CppTests/CppTests.dll`
+Building the `CppTests` project automatically builds and deploys the debug adapter to the test output directory. There is no need to run separate build or publish scripts — just make your product code change, then run the tests.
 
-## Common Failures
+> **Note on test dependencies:** Many tests have a `[DependsOnTest]` attribute indicating they require another test to run first (typically a compilation test). For example, `BreakpointBinding` depends on `CompileKitchenSinkForBreakpointTests`. When running individual tests, always run the dependent test first. When running all tests in a class, the test orderer handles this automatically.
+
+#### From Visual Studio (Windows)
+
+1. Open `src\MIDebugEngine-Unix.sln` (or `src\MIDebugEngine.sln`).
+1. Use **Test Explorer** to run or debug individual tests.
+    - The project references ensure that building CppTests automatically builds and deploys the debug adapter.
+    - Incremental builds work — only changed product assemblies are redeployed.
+
+#### From Visual Studio Code
+
+1. Install the [C# Dev Kit](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit) extension.
+1. Open the repository root folder.
+1. Use the **Testing** panel to discover and run tests from `test/CppTests`.
+    - Building happens automatically when you run a test.
+
+![Running a test in VS Code](images/VSCodeDebugTest.png)
+
+#### From the Command Line
+
+Run tests using `dotnet test` on the CppTests project:
+
+```bash
+# Run a specific test (use --filter)
+dotnet test test/CppTests/CppTests.csproj --filter "FullyQualifiedName~CompileKitchenSinkForBreakpointTests"
+dotnet test test/CppTests/CppTests.csproj --filter "FullyQualifiedName~BreakpointBinding"
+```
+
+Since the project references handle building and deploying, you do **not** need to build the solution separately — `dotnet test` will build everything needed.
+
+### 4. Optional: How to debug
+
+Code for the test itself runs in the test worker process, which will be automatically debugged when you launch from Visual Studio or VS Code. However, the MIEngine/MICode/OpenDebugAD7 code runs in a separate **OpenDebugAD7** process, so you need to attach to it separately.
+
+#### Manually attach (VS or VS Code)
+
+1. Set a breakpoint in your test **after** the `CreateDebugAdapterRunner(settings)` line.
+1. Run the test in the debugger — when the breakpoint hits, the OpenDebugAD7 process will be running.
+1. Use **Debug → Attach to Process** (VS) or the **Attach** launch configuration (VS Code) to attach a debugger to the `OpenDebugAD7` process.
+1. Once attached, continue execution in both debugger sessions.
+
+#### Automatically attach in Visual Studio
+
+1. Install the [Microsoft Child Process Debugging Power Tool](https://marketplace.visualstudio.com/items?itemName=vsdbgplat.MicrosoftChildProcessDebuggingPowerTool2022) (2022+ version).
+1. Configure the **CppTests** project to enable mixed-mode debugging.
+1. Open **Debug → Other Debug Targets → Child Process Debugging Settings…** and configure as follows:
+    - Check **Enable child process debugging**.
+    - Set **\<All other processes\>** to **Do not debug**.
+    - Add a new row for `OpenDebugAD7.exe` with action **Attach Debugger** and **Debugger Type** of **Managed (.NET Core, .NET 5+)**.
+
+### Common Failures
 - AttachTests failing
     - Take a look at [Troubleshoot attaching to processes using GDB](Troubleshoot-attaching-to-processes-using-GDB)
