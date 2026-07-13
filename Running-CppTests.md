@@ -6,7 +6,7 @@ The primary tests in this repository are the [CppTests](https://github.com/micro
 
 Here are the test projects that make the CppTests work:
 - [CppTests](https://github.com/microsoft/MIEngine/tree/main/test/CppTests) — contains [native debuggee projects](https://github.com/microsoft/MIEngine/tree/main/test/CppTests/debuggees), the [test scripts](https://github.com/microsoft/MIEngine/tree/main/test/CppTests/Tests) and [test configurations](https://github.com/microsoft/MIEngine/tree/main/test/CppTests/TestConfigurations).
-- [DebugAdapterRunner](https://github.com/microsoft/MIEngine/tree/main/test/DebugAdapterRunner) ([architecture](Architecture-of-DebugAdapterRunner.md)) — a C# test framework for driving DAP-based debuggers.
+- [DebugAdapterRunner](https://github.com/microsoft/MIEngine/tree/main/test/DebugAdapterRunner) ([architecture](Architecture-of-DebugAdapterRunner)) — a C# test framework for driving DAP-based debuggers.
 - [Debugger Testing](https://github.com/microsoft/MIEngine/tree/main/test/DebuggerTesting) — handles compiling, linking, and deploying test projects for specific platforms. Defines requests (commands), responses, and events. Built on top of the DebugAdapterRunner test library.
 
 ## How to run/debug the tests
