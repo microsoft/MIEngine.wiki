@@ -34,7 +34,9 @@ If no 8.x SDK is listed, install one from https://dotnet.microsoft.com/download/
     ```
     This provides `g++` and `gdb` under `C:\msys64\mingw64\bin`.
 
-1. Copy [test\CppTests\TestConfigurations\config_msys_gdb.xml](https://github.com/microsoft/MIEngine/blob/main/test/CppTests/TestConfigurations/config_msys_gdb.xml) to `test\CppTests\config.xml`, and edit config.xml. ⚠️ The shipped file has CI-hardcoded paths (`D:\a\_temp\msys64\mingw64\bin\…`) -- edit them to match your install (e.g. `C:\msys64\mingw64\bin\g++.exe` and `C:\msys64\mingw64\bin\gdb.exe`).
+1. Copy [test\CppTests\TestConfigurations\config_msys_gdb.xml](https://github.com/microsoft/MIEngine/blob/main/test/CppTests/TestConfigurations/config_msys_gdb.xml) to `test\CppTests\config.xml`, and edit it for your environment:
+    - Update any CI-hardcoded paths (e.g., change `D:\a\_temp\msys64\mingw64\bin\…` to match your install, such as `C:\msys64\mingw64\bin\g++.exe` and `C:\msys64\mingw64\bin\gdb.exe`).
+    - If you want to run the tests from a non-MSYS shell (such as Visual Studio or Visual Studio Code UI), uncomment and edit the `Environment` section to add the MSYS bin directories to the `Path`, based on your install directory.
 
 #### macOS
 
